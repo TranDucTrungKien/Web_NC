@@ -1,0 +1,233 @@
+<div class="checkout-page">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a routerLink="/">Trang chủ</a>
+      <span>/</span>
+      <a routerLink="/cart">Giỏ hàng</a>
+      <span>/</span>
+      <span class="current">Thanh toán</span>
+    </div>
+
+    <h1 class="page-title">Thanh toán</h1>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loader-spinner"></div>
+      <p>Đang tải...</p>
+    </div>
+
+    <!-- Checkout Content -->
+    <form class="checkout-content" [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" *ngIf="!isLoading">
+      <div class="checkout-main">
+        <!-- Login Prompt -->
+        <div class="login-prompt" *ngIf="!isLoggedIn">
+          <i class="fas fa-user"></i>
+          <span>Bạn đã có tài khoản? <a routerLink="/auth/login" [queryParams]="{returnUrl: '/checkout'}">Đăng nhập</a> để thanh toán nhanh hơn</span>
+        </div>
+
+        <!-- Shipping Info -->
+        <div class="checkout-section">
+          <h2><i class="fas fa-map-marker-alt"></i> Thông tin giao hàng</h2>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">Họ <span class="required">*</span></label>
+              <input type="text" id="firstName" formControlName="firstName" placeholder="Nhập họ">
+              <span class="error-message" *ngIf="getFieldError('firstName')">{{ getFieldError('firstName') }}</span>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Tên <span class="required">*</span></label>
+              <input type="text" id="lastName" formControlName="lastName" placeholder="Nhập tên">
+              <span class="error-message" *ngIf="getFieldError('lastName')">{{ getFieldError('lastName') }}</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email <span class="required">*</span></label>
+              <input type="email" id="email" formControlName="email" placeholder="example@email.com">
+              <span class="error-message" *ngIf="getFieldError('email')">{{ getFieldError('email') }}</span>
+            </div>
+            <div class="form-group">
+              <label for="phone">Số điện thoại <span class="required">*</span></label>
+              <input type="tel" id="phone" formControlName="phone" placeholder="0912345678">
+              <span class="error-message" *ngIf="getFieldError('phone')">{{ getFieldError('phone') }}</span>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="address">Địa chỉ <span class="required">*</span></label>
+            <input type="text" id="address" formControlName="address" placeholder="Số nhà, tên đường">
+            <span class="error-message" *ngIf="getFieldError('address')">{{ getFieldError('address') }}</span>
+          </div>
+
+          <div class="form-row three-cols">
+            <div class="form-group">
+              <label for="city">Tỉnh/Thành phố <span class="required">*</span></label>
+              <select id="city" formControlName="city">
+                <option value="">Chọn tỉnh/thành phố</option>
+                <option value="hanoi">Hà Nội</option>
+                <option value="hcm">TP. Hồ Chí Minh</option>
+                <option value="danang">Đà Nẵng</option>
+                <option value="haiphong">Hải Phòng</option>
+                <option value="cantho">Cần Thơ</option>
+              </select>
+              <span class="error-message" *ngIf="getFieldError('city')">{{ getFieldError('city') }}</span>
+            </div>
+            <div class="form-group">
+              <label for="district">Quận/Huyện <span class="required">*</span></label>
+              <select id="district" formControlName="district">
+                <option value="">Chọn quận/huyện</option>
+                <option value="q1">Quận 1</option>
+                <option value="q2">Quận 2</option>
+                <option value="q3">Quận 3</option>
+              </select>
+              <span class="error-message" *ngIf="getFieldError('district')">{{ getFieldError('district') }}</span>
+            </div>
+            <div class="form-group">
+              <label for="ward">Phường/Xã <span class="required">*</span></label>
+              <select id="ward" formControlName="ward">
+                <option value="">Chọn phường/xã</option>
+                <option value="p1">Phường 1</option>
+                <option value="p2">Phường 2</option>
+                <option value="p3">Phường 3</option>
+              </select>
+              <span class="error-message" *ngIf="getFieldError('ward')">{{ getFieldError('ward') }}</span>
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="notes">Ghi chú đơn hàng</label>
+            <textarea id="notes" formControlName="notes" rows="3" placeholder="Ghi chú về đơn hàng, ví dụ: thời gian hay chỉ dẫn địa điểm giao hàng chi tiết hơn."></textarea>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="checkout-section">
+          <h2><i class="fas fa-credit-card"></i> Phương thức thanh toán</h2>
+          
+          <div class="payment-methods">
+            <div class="payment-option" [class.active]="paymentMethod === 'cod'" (click)="selectPaymentMethod('cod')">
+              <div class="radio">
+                <span class="radio-circle"></span>
+              </div>
+              <div class="payment-info">
+                <i class="fas fa-money-bill-wave"></i>
+                <div class="payment-text">
+                  <span class="payment-name">Thanh toán khi nhận hàng (COD)</span>
+                  <span class="payment-desc">Thanh toán bằng tiền mặt khi nhận hàng</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="payment-option" [class.active]="paymentMethod === 'bank'" (click)="selectPaymentMethod('bank')">
+              <div class="radio">
+                <span class="radio-circle"></span>
+              </div>
+              <div class="payment-info">
+                <i class="fas fa-university"></i>
+                <div class="payment-text">
+                  <span class="payment-name">Chuyển khoản ngân hàng</span>
+                  <span class="payment-desc">Chuyển khoản qua tài khoản ngân hàng</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="payment-option" [class.active]="paymentMethod === 'momo'" (click)="selectPaymentMethod('momo')">
+              <div class="radio">
+                <span class="radio-circle"></span>
+              </div>
+              <div class="payment-info">
+                <img src="assets/images/payment/momo.svg" alt="MoMo" class="payment-logo">
+                <div class="payment-text">
+                  <span class="payment-name">Ví MoMo</span>
+                  <span class="payment-desc">Thanh toán qua ví điện tử MoMo</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="payment-option" [class.active]="paymentMethod === 'card'" (click)="selectPaymentMethod('card')">
+              <div class="radio">
+                <span class="radio-circle"></span>
+              </div>
+              <div class="payment-info">
+                <i class="fas fa-credit-card"></i>
+                <div class="payment-text">
+                  <span class="payment-name">Thẻ tín dụng/Ghi nợ</span>
+                  <span class="payment-desc">Visa, Mastercard, JCB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bank Transfer Info -->
+          <div class="payment-details" *ngIf="paymentMethod === 'bank'">
+            <h4>Thông tin chuyển khoản</h4>
+            <p><strong>Ngân hàng:</strong> Vietcombank</p>
+            <p><strong>Số tài khoản:</strong> 1234567890</p>
+            <p><strong>Chủ tài khoản:</strong> CÔNG TY TNHH PONSAI</p>
+            <p><strong>Nội dung:</strong> [Mã đơn hàng] - [Họ tên]</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="checkout-sidebar">
+        <div class="order-summary">
+          <h3>Đơn hàng của bạn</h3>
+          
+          <div class="order-items">
+            <div class="order-item" *ngFor="let item of cartItems">
+              <div class="item-image">
+                <img [src]="item.product.images[0]" [alt]="item.product.name">
+                <span class="item-quantity">{{ item.quantity }}</span>
+              </div>
+              <div class="item-info">
+                <span class="item-name">{{ item.product.name }}</span>
+                <span class="item-price">{{ (item.product.salePrice || item.product.price) * item.quantity | number:'1.0-0' }}đ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row">
+            <span>Tạm tính</span>
+            <span>{{ subtotal | number:'1.0-0' }}đ</span>
+          </div>
+          <div class="summary-row">
+            <span>Phí vận chuyển</span>
+            <span *ngIf="shipping > 0">{{ shipping | number:'1.0-0' }}đ</span>
+            <span *ngIf="shipping === 0" class="free">Miễn phí</span>
+          </div>
+          
+          <div class="summary-divider"></div>
+
+          <div class="summary-row total">
+            <span>Tổng cộng</span>
+            <span>{{ total | number:'1.0-0' }}đ</span>
+          </div>
+
+          <div class="error-alert" *ngIf="errorMessage">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ errorMessage }}
+          </div>
+
+          <button type="submit" class="btn btn-primary submit-btn" [disabled]="isSubmitting">
+            <span *ngIf="!isSubmitting">Đặt hàng</span>
+            <span *ngIf="isSubmitting">
+              <i class="fas fa-spinner fa-spin"></i> Đang xử lý...
+            </span>
+          </button>
+
+          <p class="terms-notice">
+            Bằng cách đặt hàng, bạn đồng ý với 
+            <a routerLink="/terms">Điều khoản sử dụng</a> và 
+            <a routerLink="/privacy">Chính sách bảo mật</a> của chúng tôi.
+          </p>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

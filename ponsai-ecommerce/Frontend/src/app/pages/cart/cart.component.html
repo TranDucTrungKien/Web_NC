@@ -1,0 +1,158 @@
+<div class="cart-page">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a routerLink="/">Trang chủ</a>
+      <span>/</span>
+      <span class="current">Giỏ hàng</span>
+    </div>
+
+    <h1 class="page-title">Giỏ hàng của bạn</h1>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loader-spinner"></div>
+      <p>Đang tải giỏ hàng...</p>
+    </div>
+
+    <!-- Empty Cart -->
+    <div class="empty-cart" *ngIf="!isLoading && cartItems.length === 0">
+      <i class="fas fa-shopping-cart"></i>
+      <h2>Giỏ hàng trống</h2>
+      <p>Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
+      <a routerLink="/shop" class="btn btn-primary">Tiếp tục mua sắm</a>
+    </div>
+
+    <!-- Cart Content -->
+    <div class="cart-content" *ngIf="!isLoading && cartItems.length > 0">
+      <div class="cart-items">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th class="product-col">Sản phẩm</th>
+              <th class="price-col">Giá</th>
+              <th class="quantity-col">Số lượng</th>
+              <th class="total-col">Tổng</th>
+              <th class="remove-col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of cartItems">
+              <td class="product-cell">
+                <div class="product-info">
+                  <a [routerLink]="['/product', item.product._id]" class="product-image">
+                    <img [src]="item.product.images[0]" [alt]="item.product.name">
+                  </a>
+                  <div class="product-details">
+                    <a [routerLink]="['/product', item.product._id]" class="product-name">
+                      {{ item.product.name }}
+                    </a>
+                    <span class="product-sku" *ngIf="item.product.sku">SKU: {{ item.product.sku }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="price-cell">
+                <span class="price-original" *ngIf="item.product.salePrice">
+                  {{ item.product.price | number:'1.0-0' }}đ
+                </span>
+                <span class="price-current">{{ getItemPrice(item) | number:'1.0-0' }}đ</span>
+              </td>
+              <td class="quantity-cell">
+                <div class="quantity-selector">
+                  <button (click)="updateQuantity(item, -1)" [disabled]="item.quantity <= 1">
+                    <i class="fas fa-minus"></i>
+                  </button>
+                  <input 
+                    type="number" 
+                    [value]="item.quantity" 
+                    (change)="setQuantity(item, $event)"
+                    min="1"
+                  >
+                  <button (click)="updateQuantity(item, 1)">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+              </td>
+              <td class="total-cell">
+                <span class="item-total">{{ getItemTotal(item) | number:'1.0-0' }}đ</span>
+              </td>
+              <td class="remove-cell">
+                <button class="remove-btn" (click)="removeItem(item)" title="Xóa sản phẩm">
+                  <i class="fas fa-times"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="cart-actions">
+          <a routerLink="/shop" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+          </a>
+          <button class="btn btn-outline" (click)="clearCart()">
+            <i class="fas fa-trash"></i> Xóa giỏ hàng
+          </button>
+        </div>
+      </div>
+
+      <div class="cart-summary">
+        <!-- Coupon -->
+        <div class="coupon-box">
+          <h3>Mã giảm giá</h3>
+          <div class="coupon-form" *ngIf="!couponApplied">
+            <input 
+              type="text" 
+              [(ngModel)]="couponCode" 
+              placeholder="Nhập mã giảm giá"
+              (keyup.enter)="applyCoupon()"
+            >
+            <button class="btn btn-primary" (click)="applyCoupon()">Áp dụng</button>
+          </div>
+          <div class="coupon-applied" *ngIf="couponApplied">
+            <span class="coupon-tag">
+              <i class="fas fa-tag"></i> {{ couponCode }}
+              <button (click)="removeCoupon()"><i class="fas fa-times"></i></button>
+            </span>
+            <span class="coupon-savings">Tiết kiệm {{ couponDiscount | number:'1.0-0' }}đ</span>
+          </div>
+          <div class="coupon-error" *ngIf="couponError">{{ couponError }}</div>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-box">
+          <h3>Tổng đơn hàng</h3>
+          <div class="summary-row">
+            <span>Tạm tính</span>
+            <span>{{ subtotal | number:'1.0-0' }}đ</span>
+          </div>
+          <div class="summary-row">
+            <span>Phí vận chuyển</span>
+            <span *ngIf="shipping > 0">{{ shipping | number:'1.0-0' }}đ</span>
+            <span *ngIf="shipping === 0" class="free-shipping">Miễn phí</span>
+          </div>
+          <div class="summary-row discount" *ngIf="discount > 0">
+            <span>Giảm giá</span>
+            <span>-{{ discount | number:'1.0-0' }}đ</span>
+          </div>
+          <div class="summary-row total">
+            <span>Tổng cộng</span>
+            <span>{{ total | number:'1.0-0' }}đ</span>
+          </div>
+          <div class="free-shipping-notice" *ngIf="shipping > 0">
+            <i class="fas fa-truck"></i>
+            Mua thêm {{ (100 - subtotal) | number:'1.0-0' }}đ để được miễn phí vận chuyển
+          </div>
+          <a routerLink="/checkout" class="btn btn-primary checkout-btn">
+            Tiến hành thanh toán <i class="fas fa-arrow-right"></i>
+          </a>
+          <div class="payment-icons">
+            <img src="assets/images/payment/visa.svg" alt="Visa">
+            <img src="assets/images/payment/mastercard.svg" alt="Mastercard">
+            <img src="assets/images/payment/paypal.svg" alt="PayPal">
+            <img src="assets/images/payment/momo.svg" alt="MoMo">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

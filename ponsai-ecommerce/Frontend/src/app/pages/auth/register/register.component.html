@@ -1,0 +1,161 @@
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <a routerLink="/" class="logo">
+          <img src="assets/images/logo.svg" alt="Ponsai">
+        </a>
+        <h1>Tạo tài khoản</h1>
+        <p>Đăng ký để trải nghiệm mua sắm tuyệt vời cùng Ponsai.</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <div class="error-alert" *ngIf="errorMessage">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ errorMessage }}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">Họ</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user"></i>
+              <input 
+                type="text" 
+                id="firstName" 
+                formControlName="firstName" 
+                placeholder="Nguyễn"
+              >
+            </div>
+            <span class="error-message" *ngIf="getFieldError('firstName')">{{ getFieldError('firstName') }}</span>
+          </div>
+          <div class="form-group">
+            <label for="lastName">Tên</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user"></i>
+              <input 
+                type="text" 
+                id="lastName" 
+                formControlName="lastName" 
+                placeholder="Văn A"
+              >
+            </div>
+            <span class="error-message" *ngIf="getFieldError('lastName')">{{ getFieldError('lastName') }}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope"></i>
+            <input 
+              type="email" 
+              id="email" 
+              formControlName="email" 
+              placeholder="example@email.com"
+            >
+          </div>
+          <span class="error-message" *ngIf="getFieldError('email')">{{ getFieldError('email') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Số điện thoại</label>
+          <div class="input-wrapper">
+            <i class="fas fa-phone"></i>
+            <input 
+              type="tel" 
+              id="phone" 
+              formControlName="phone" 
+              placeholder="0912345678"
+            >
+          </div>
+          <span class="error-message" *ngIf="getFieldError('phone')">{{ getFieldError('phone') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              id="password" 
+              formControlName="password" 
+              placeholder="••••••••"
+            >
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+          <span class="error-message" *ngIf="getFieldError('password')">{{ getFieldError('password') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Xác nhận mật khẩu</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input 
+              [type]="showConfirmPassword ? 'text' : 'password'" 
+              id="confirmPassword" 
+              formControlName="confirmPassword" 
+              placeholder="••••••••"
+            >
+            <button type="button" class="toggle-password" (click)="toggleConfirmPassword()">
+              <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+          <span class="error-message" *ngIf="getFieldError('confirmPassword')">{{ getFieldError('confirmPassword') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="agreeTerms">
+            <span class="checkmark"></span>
+            Tôi đồng ý với <a routerLink="/terms">Điều khoản sử dụng</a> và <a routerLink="/privacy">Chính sách bảo mật</a>
+          </label>
+          <span class="error-message" *ngIf="getFieldError('agreeTerms')">{{ getFieldError('agreeTerms') }}</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-btn" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Đăng ký</span>
+          <span *ngIf="isLoading">
+            <i class="fas fa-spinner fa-spin"></i> Đang xử lý...
+          </span>
+        </button>
+
+        <div class="divider">
+          <span>hoặc</span>
+        </div>
+
+        <div class="social-login">
+          <button type="button" class="social-btn google">
+            <i class="fab fa-google"></i>
+            Đăng ký với Google
+          </button>
+          <button type="button" class="social-btn facebook">
+            <i class="fab fa-facebook-f"></i>
+            Đăng ký với Facebook
+          </button>
+        </div>
+
+        <p class="auth-footer">
+          Đã có tài khoản? <a routerLink="/auth/login">Đăng nhập</a>
+        </p>
+      </form>
+    </div>
+
+    <div class="auth-image">
+      <img src="assets/images/auth-bg.jpg" alt="Bonsai">
+      <div class="overlay">
+        <div class="content">
+          <h2>Trở thành thành viên Ponsai</h2>
+          <ul class="benefits">
+            <li><i class="fas fa-check"></i> Ưu đãi độc quyền cho thành viên</li>
+            <li><i class="fas fa-check"></i> Miễn phí vận chuyển đơn hàng đầu tiên</li>
+            <li><i class="fas fa-check"></i> Tích lũy điểm thưởng mỗi đơn hàng</li>
+            <li><i class="fas fa-check"></i> Hỗ trợ chăm sóc cây miễn phí</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

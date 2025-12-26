@@ -1,0 +1,132 @@
+<div class="blogs-page">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a routerLink="/">Trang chủ</a>
+      <span>/</span>
+      <span class="current">Blog</span>
+    </div>
+
+    <div class="page-header">
+      <h1>Blog & Tin tức</h1>
+      <p>Khám phá kiến thức chăm sóc Bonsai và những câu chuyện thú vị</p>
+    </div>
+
+    <!-- Featured Blogs -->
+    <section class="featured-section" *ngIf="featuredBlogs.length > 0">
+      <h2 class="section-title">Bài viết nổi bật</h2>
+      <div class="featured-grid">
+        <article class="featured-main" *ngIf="featuredBlogs[0]">
+          <a [routerLink]="['/blog', featuredBlogs[0].slug]" class="featured-image">
+            <img [src]="featuredBlogs[0].thumbnail" [alt]="featuredBlogs[0].title">
+            <span class="featured-badge">Nổi bật</span>
+          </a>
+          <div class="featured-content">
+            <div class="blog-meta">
+              <span class="category">{{ featuredBlogs[0].category }}</span>
+              <span class="date">{{ featuredBlogs[0].createdAt | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <h3>
+              <a [routerLink]="['/blog', featuredBlogs[0].slug]">{{ featuredBlogs[0].title }}</a>
+            </h3>
+            <p>{{ featuredBlogs[0].excerpt }}</p>
+            <a [routerLink]="['/blog', featuredBlogs[0].slug]" class="read-more">
+              Đọc tiếp <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        </article>
+
+        <div class="featured-side">
+          <article class="featured-item" *ngFor="let blog of featuredBlogs.slice(1, 3)">
+            <a [routerLink]="['/blog', blog.slug]" class="item-image">
+              <img [src]="blog.thumbnail" [alt]="blog.title">
+            </a>
+            <div class="item-content">
+              <div class="blog-meta">
+                <span class="category">{{ blog.category }}</span>
+              </div>
+              <h4>
+                <a [routerLink]="['/blog', blog.slug]">{{ blog.title }}</a>
+              </h4>
+              <span class="date">{{ blog.createdAt | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <div class="categories-nav">
+      <button 
+        *ngFor="let cat of categories"
+        [class.active]="selectedCategory === cat"
+        (click)="selectCategory(cat)">
+        {{ cat }}
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loader-spinner"></div>
+      <p>Đang tải bài viết...</p>
+    </div>
+
+    <!-- Blogs Grid -->
+    <div class="blogs-grid" *ngIf="!isLoading">
+      <article class="blog-card" *ngFor="let blog of blogs">
+        <a [routerLink]="['/blog', blog.slug]" class="blog-image">
+          <img [src]="blog.thumbnail" [alt]="blog.title">
+        </a>
+        <div class="blog-content">
+          <div class="blog-meta">
+            <span class="category">{{ blog.category }}</span>
+            <span class="date">{{ blog.createdAt | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <h3>
+            <a [routerLink]="['/blog', blog.slug]">{{ blog.title }}</a>
+          </h3>
+          <p>{{ blog.excerpt }}</p>
+          <div class="blog-footer">
+            <div class="author">
+              <img [src]="blog.author?.avatar || 'assets/images/default-avatar.png'" [alt]="blog.author?.firstName">
+              <span>{{ blog.author?.firstName }} {{ blog.author?.lastName }}</span>
+            </div>
+            <a [routerLink]="['/blog', blog.slug]" class="read-more">
+              Đọc tiếp <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && blogs.length === 0">
+      <i class="fas fa-newspaper"></i>
+      <h3>Chưa có bài viết</h3>
+      <p>Không có bài viết nào trong danh mục này.</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button 
+        class="page-btn prev" 
+        [disabled]="currentPage === 1"
+        (click)="changePage(currentPage - 1)">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button 
+        *ngFor="let page of [].constructor(totalPages); let i = index"
+        class="page-btn"
+        [class.active]="currentPage === i + 1"
+        (click)="changePage(i + 1)">
+        {{ i + 1 }}
+      </button>
+      <button 
+        class="page-btn next" 
+        [disabled]="currentPage === totalPages"
+        (click)="changePage(currentPage + 1)">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>

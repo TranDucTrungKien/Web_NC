@@ -1,0 +1,96 @@
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <a routerLink="/" class="logo">
+          <img src="assets/images/logo.svg" alt="Ponsai">
+        </a>
+        <h1>Đăng nhập</h1>
+        <p>Chào mừng bạn trở lại! Vui lòng đăng nhập vào tài khoản.</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="error-alert" *ngIf="errorMessage">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ errorMessage }}
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope"></i>
+            <input 
+              type="email" 
+              id="email" 
+              formControlName="email" 
+              placeholder="example@email.com"
+            >
+          </div>
+          <span class="error-message" *ngIf="getFieldError('email')">{{ getFieldError('email') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input 
+              [type]="showPassword ? 'text' : 'password'" 
+              id="password" 
+              formControlName="password" 
+              placeholder="••••••••"
+            >
+            <button type="button" class="toggle-password" (click)="togglePassword()">
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+          </div>
+          <span class="error-message" *ngIf="getFieldError('password')">{{ getFieldError('password') }}</span>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="rememberMe">
+            <span class="checkmark"></span>
+            Ghi nhớ đăng nhập
+          </label>
+          <a routerLink="/auth/forgot-password" class="forgot-link">Quên mật khẩu?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-btn" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Đăng nhập</span>
+          <span *ngIf="isLoading">
+            <i class="fas fa-spinner fa-spin"></i> Đang xử lý...
+          </span>
+        </button>
+
+        <div class="divider">
+          <span>hoặc</span>
+        </div>
+
+        <div class="social-login">
+          <button type="button" class="social-btn google">
+            <i class="fab fa-google"></i>
+            Đăng nhập với Google
+          </button>
+          <button type="button" class="social-btn facebook">
+            <i class="fab fa-facebook-f"></i>
+            Đăng nhập với Facebook
+          </button>
+        </div>
+
+        <p class="auth-footer">
+          Chưa có tài khoản? <a routerLink="/auth/register">Đăng ký ngay</a>
+        </p>
+      </form>
+    </div>
+
+    <div class="auth-image">
+      <img src="assets/images/auth-bg.jpg" alt="Bonsai">
+      <div class="overlay">
+        <div class="content">
+          <h2>Khám phá vẻ đẹp của Bonsai</h2>
+          <p>Mang thiên nhiên vào không gian sống của bạn với những cây Bonsai độc đáo từ Ponsai.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+<header class="header" [class.scrolled]="isScrolled">
+  <div class="header-top">
+    <div class="container">
+      <div class="header-top-left">
+        <span class="currency">USD</span>
+        <span class="language">EN</span>
+        <a href="tel:+16073899368" class="phone">
+          <i class="fas fa-phone"></i> +1 (607) 389-9368
+        </a>
+      </div>
+      <div class="header-top-right">
+        <ng-container *ngIf="authService.isLoggedIn(); else notLoggedIn">
+          <a routerLink="/account" class="user-link">
+            <i class="fas fa-user"></i> My Account
+          </a>
+          <a (click)="logout()" class="user-link logout">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </ng-container>
+        <ng-template #notLoggedIn>
+          <a routerLink="/login" class="user-link">
+            <i class="fas fa-user"></i> Log in / Register
+          </a>
+        </ng-template>
+        <a routerLink="/cart" class="cart-link">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-count" *ngIf="cartService.cartItemCount() > 0">
+            {{ cartService.cartItemCount() }}
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-main">
+    <div class="container">
+      <a routerLink="/" class="logo">
+        <img src="assets/images/logo.png" alt="Ponsai Logo" class="logo-img">
+        <div class="logo-text">
+          <span class="logo-name">PONSAI</span>
+          <span class="logo-tagline">Nature in Miniature</span>
+        </div>
+      </a>
+
+      <nav class="nav" [class.active]="isMenuOpen">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">HOME</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/shop" routerLinkActive="active">SHOP ALL</a>
+          </li>
+          <li class="nav-item dropdown" 
+              (mouseenter)="showBonsaiDropdown = true" 
+              (mouseleave)="showBonsaiDropdown = false">
+            <a href="javascript:void(0)">
+              BONSAI <i class="fas fa-chevron-down"></i>
+            </a>
+            <ul class="dropdown-menu" *ngIf="showBonsaiDropdown">
+              <li *ngFor="let category of categories">
+                <a [routerLink]="['/category', category.slug]">{{ category.name }}</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/blogs" routerLinkActive="active">BLOGS</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/about" routerLinkActive="active">ABOUT US</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/contact" routerLinkActive="active">CONTACT US</a>
+          </li>
+          <li class="nav-item">
+            <a routerLink="/faq" routerLinkActive="active">F.A.Q</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="search-btn" (click)="toggleSearch()">
+          <i class="fas fa-search"></i>
+        </button>
+        <button class="menu-toggle" (click)="toggleMenu()">
+          <i class="fas" [class.fa-bars]="!isMenuOpen" [class.fa-times]="isMenuOpen"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-bar" [class.active]="isSearchOpen">
+    <div class="container">
+      <form (submit)="search()">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          class="search-input" 
+          placeholder="Search for products..."
+          [(ngModel)]="searchQuery"
+          name="search">
+        <button type="button" class="close-search" (click)="toggleSearch()">
+          <i class="fas fa-times"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</header>

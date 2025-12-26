@@ -1,0 +1,227 @@
+<!-- Loading State -->
+<div class="loading-state" *ngIf="isLoading">
+  <div class="loader-spinner"></div>
+  <p>Loading product...</p>
+</div>
+
+<!-- Product Detail -->
+<section class="product-detail" *ngIf="product && !isLoading">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>›</span>
+      <a routerLink="/shop">Shop</a>
+      <span>›</span>
+      <span class="current">{{ product.name }}</span>
+    </div>
+
+    <div class="product-main">
+      <!-- Product Gallery -->
+      <div class="product-gallery">
+        <div class="main-image">
+          <div class="badges">
+            <span class="badge sale" *ngIf="product.isOnSale">Sale</span>
+            <span class="badge hot" *ngIf="product.isHot">Hot</span>
+          </div>
+          <img [src]="selectedImage" [alt]="product.name">
+        </div>
+        <div class="thumbnail-list" *ngIf="product.images && product.images.length > 1">
+          <button 
+            *ngFor="let image of product.images"
+            [class.active]="selectedImage === image.url"
+            (click)="selectImage(image.url)">
+            <img [src]="image.url" [alt]="product.name">
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+        <h1 class="product-name">{{ product.name }}</h1>
+        
+        <div class="product-rating" *ngIf="product.ratings">
+          <div class="stars">
+            <i *ngFor="let star of getStarArray(product.ratings.average)" [class]="star"></i>
+          </div>
+          <span class="rating-count">({{ product.ratings.count }} reviews)</span>
+        </div>
+
+        <div class="product-price">
+          <span class="price-original" *ngIf="product.salePrice && product.salePrice < product.price">
+            ${{ product.price | number:'1.2-2' }}
+          </span>
+          <span class="price-current" [class.sale]="product.salePrice && product.salePrice < product.price">
+            ${{ (product.salePrice || product.price) | number:'1.2-2' }}
+          </span>
+          <span class="discount" *ngIf="discountPercentage > 0">
+            -{{ discountPercentage }}%
+          </span>
+        </div>
+
+        <p class="product-description">{{ product.shortDescription || product.description }}</p>
+
+        <div class="product-stock" [class.in-stock]="product.stock > 0" [class.out-of-stock]="product.stock === 0">
+          <i class="fas" [class.fa-check]="product.stock > 0" [class.fa-times]="product.stock === 0"></i>
+          <span *ngIf="product.stock > 0">In Stock ({{ product.stock }} available)</span>
+          <span *ngIf="product.stock === 0">Out of Stock</span>
+        </div>
+
+        <!-- Quantity & Add to Cart -->
+        <div class="product-actions">
+          <div class="quantity-selector">
+            <button (click)="decrementQuantity()" [disabled]="quantity <= 1">-</button>
+            <input type="number" [(ngModel)]="quantity" min="1" [max]="product.stock" readonly>
+            <button (click)="incrementQuantity()" [disabled]="quantity >= product.stock">+</button>
+          </div>
+          <button class="btn btn-primary add-to-cart" (click)="addToCart()" [disabled]="product.stock === 0">
+            <i class="fas fa-shopping-cart"></i> Add to Cart
+          </button>
+        </div>
+
+        <!-- Secondary Actions -->
+        <div class="secondary-actions">
+          <button class="action-btn" (click)="addToWishlist()">
+            <i class="far fa-heart"></i> Add to Wishlist
+          </button>
+          <button class="action-btn">
+            <i class="fas fa-share-alt"></i> Share
+          </button>
+        </div>
+
+        <!-- Product Meta -->
+        <div class="product-meta">
+          <div class="meta-item">
+            <span class="label">SKU:</span>
+            <span class="value">{{ product.sku }}</span>
+          </div>
+          <div class="meta-item" *ngIf="product.category">
+            <span class="label">Category:</span>
+            <a [routerLink]="['/category', product.category.slug]" class="value">
+              {{ product.category.name }}
+            </a>
+          </div>
+          <div class="meta-item" *ngIf="product.tags && product.tags.length > 0">
+            <span class="label">Tags:</span>
+            <span class="tags">
+              <a *ngFor="let tag of product.tags" [routerLink]="['/shop']" [queryParams]="{search: tag}">
+                {{ tag }}
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Tabs -->
+    <div class="product-tabs">
+      <div class="tabs-nav">
+        <button [class.active]="activeTab === 'description'" (click)="setActiveTab('description')">
+          Description
+        </button>
+        <button [class.active]="activeTab === 'specifications'" (click)="setActiveTab('specifications')">
+          Specifications
+        </button>
+        <button [class.active]="activeTab === 'reviews'" (click)="setActiveTab('reviews')">
+          Reviews ({{ product.reviews?.length || 0 }})
+        </button>
+      </div>
+
+      <div class="tabs-content">
+        <!-- Description Tab -->
+        <div class="tab-pane" *ngIf="activeTab === 'description'">
+          <div class="description-content" [innerHTML]="product.description"></div>
+        </div>
+
+        <!-- Specifications Tab -->
+        <div class="tab-pane" *ngIf="activeTab === 'specifications'">
+          <table class="specs-table" *ngIf="product.specifications">
+            <tr *ngIf="product.specifications.height">
+              <th>Height</th>
+              <td>{{ product.specifications.height }}</td>
+            </tr>
+            <tr *ngIf="product.specifications.width">
+              <th>Width</th>
+              <td>{{ product.specifications.width }}</td>
+            </tr>
+            <tr *ngIf="product.specifications.age">
+              <th>Age</th>
+              <td>{{ product.specifications.age }}</td>
+            </tr>
+            <tr *ngIf="product.specifications.potSize">
+              <th>Pot Size</th>
+              <td>{{ product.specifications.potSize }}</td>
+            </tr>
+            <tr *ngIf="product.specifications.careLevel">
+              <th>Care Level</th>
+              <td>{{ product.specifications.careLevel }}</td>
+            </tr>
+            <tr *ngIf="product.specifications.lightRequirement">
+              <th>Light Requirement</th>
+              <td>{{ product.specifications.lightRequirement }}</td>
+            </tr>
+            <tr *ngIf="product.specifications.wateringFrequency">
+              <th>Watering Frequency</th>
+              <td>{{ product.specifications.wateringFrequency }}</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Reviews Tab -->
+        <div class="tab-pane" *ngIf="activeTab === 'reviews'">
+          <!-- Review Form -->
+          <div class="review-form" *ngIf="authService.isLoggedIn()">
+            <h4>Write a Review</h4>
+            <div class="rating-input">
+              <span>Your Rating:</span>
+              <div class="star-rating">
+                <i *ngFor="let i of [1,2,3,4,5]"
+                   [class]="i <= reviewRating ? 'fas fa-star' : 'far fa-star'"
+                   (click)="reviewRating = i"></i>
+              </div>
+            </div>
+            <textarea 
+              placeholder="Write your review here..."
+              [(ngModel)]="reviewComment"
+              rows="4"></textarea>
+            <button class="btn btn-primary" (click)="submitReview()" [disabled]="isSubmittingReview">
+              {{ isSubmittingReview ? 'Submitting...' : 'Submit Review' }}
+            </button>
+          </div>
+          <p *ngIf="!authService.isLoggedIn()" class="login-prompt">
+            Please <a routerLink="/login">login</a> to write a review.
+          </p>
+
+          <!-- Reviews List -->
+          <div class="reviews-list">
+            <div class="review-item" *ngFor="let review of product.reviews">
+              <div class="review-header">
+                <div class="reviewer-info">
+                  <span class="reviewer-name">{{ review.user.firstName }} {{ review.user.lastName }}</span>
+                  <span class="review-date">{{ review.createdAt | date:'MMM d, yyyy' }}</span>
+                </div>
+                <div class="review-rating">
+                  <i *ngFor="let star of getStarArray(review.rating)" [class]="star"></i>
+                </div>
+              </div>
+              <p class="review-comment">{{ review.comment }}</p>
+            </div>
+
+            <p *ngIf="!product.reviews || product.reviews.length === 0" class="no-reviews">
+              No reviews yet. Be the first to review this product!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="related-products" *ngIf="relatedProducts.length > 0">
+      <h2>Related Products</h2>
+      <div class="products-grid">
+        <app-product-card *ngFor="let relatedProduct of relatedProducts" [product]="relatedProduct">
+        </app-product-card>
+      </div>
+    </div>
+  </div>
+</section>

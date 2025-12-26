@@ -1,0 +1,140 @@
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-slider">
+    <div class="slide" *ngFor="let slide of heroSlides; let i = index" 
+         [class.active]="i === currentSlide"
+         [style.backgroundImage]="'url(' + slide.image + ')'">
+      <div class="container">
+        <div class="hero-content">
+          <span class="subtitle">{{ slide.subtitle }}</span>
+          <h1>{{ slide.title }}</h1>
+          <p>{{ slide.description }}</p>
+          <a routerLink="/shop" class="btn btn-primary">{{ slide.buttonText }}</a>
+          <div class="hero-tags">
+            <span>Outdoor Bonsai</span>
+            <span>Indoor Bonsai</span>
+            <span>Flowering Bonsai</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slider Controls -->
+    <button class="slider-btn prev" (click)="prevSlide()">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="slider-btn next" (click)="nextSlide()">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+
+    <!-- Slider Indicators -->
+    <div class="slider-indicators">
+      <button *ngFor="let slide of heroSlides; let i = index"
+              [class.active]="i === currentSlide"
+              (click)="goToSlide(i)">
+        <span>0{{ i + 1 }}</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Welcome Section -->
+<section class="welcome section">
+  <div class="container">
+    <div class="section-title">
+      <span class="subtitle">Welcome to Ponsai</span>
+      <h2>Our Journey to Dreams</h2>
+      <p>Empowering all people to be bonsai people – a collection of articles from The Ponsai team of Plant Experts across a variety of plant care topics to inspire confidence in the next generation of bonsai parents. Welcome to Ponsai!</p>
+    </div>
+  </div>
+</section>
+
+<!-- Category Features -->
+<section class="category-features section">
+  <div class="container">
+    <div class="section-title">
+      <span class="subtitle">All kind of Plants</span>
+      <h2>Discovery Category</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-item" *ngFor="let feature of categoryFeatures">
+        <div class="feature-icon">
+          <i [class]="feature.icon"></i>
+        </div>
+        <h4>{{ feature.title }}</h4>
+        <p>{{ feature.description }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Products Section -->
+<section class="products section">
+  <div class="container">
+    <div class="products-tabs">
+      <button [class.active]="activeTab === 'all'" (click)="setActiveTab('all')">All Plants</button>
+      <button [class.active]="activeTab === 'sales'" (click)="setActiveTab('sales')">Sales</button>
+      <button [class.active]="activeTab === 'featured'" (click)="setActiveTab('featured')">Featured</button>
+    </div>
+
+    <div class="products-grid">
+      <app-product-card 
+        *ngFor="let product of displayedProducts" 
+        [product]="product">
+      </app-product-card>
+    </div>
+
+    <div class="text-center mt-4">
+      <a routerLink="/shop" class="btn btn-outline">View All Products</a>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Section -->
+<section class="trust section">
+  <div class="container">
+    <h2 class="text-center">SHOP WITH CONFIDENCE</h2>
+    <div class="trust-grid">
+      <div class="trust-item" *ngFor="let feature of trustFeatures">
+        <div class="trust-icon">
+          <i [class]="feature.icon"></i>
+        </div>
+        <h4>{{ feature.title }}</h4>
+        <p>{{ feature.description }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Blog Section -->
+<section class="blog-section section">
+  <div class="container">
+    <div class="section-title">
+      <span class="subtitle">News and Tips</span>
+      <h2>From Our Blog</h2>
+    </div>
+
+    <div class="blog-grid">
+      <article class="blog-card" *ngFor="let blog of recentBlogs">
+        <div class="blog-image">
+          <img [src]="blog.featuredImage || 'assets/images/blog/default.jpg'" [alt]="blog.title">
+        </div>
+        <div class="blog-content">
+          <div class="blog-meta">
+            <span class="date">
+              <i class="far fa-calendar-alt"></i>
+              {{ blog.createdAt | date:'MMM d, yyyy' }}
+            </span>
+          </div>
+          <h3>
+            <a [routerLink]="['/blog', blog.slug]">{{ blog.title }}</a>
+          </h3>
+          <p>{{ blog.excerpt }}</p>
+          <a [routerLink]="['/blog', blog.slug]" class="read-more">
+            Read More <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
